@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Apuestas & Casino Premium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --accent-green: #00ff88;
+            --accent-gold: #ffd700;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --glass: rgba(255,255,255,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(45deg, var(--accent-green), var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px var(--accent-green);
+        }
+
+        .wallet {
+            background: linear-gradient(145deg, #00ff88, #00cc6a);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,255,136,0.3);
+        }
+
+        .wallet h3 {
+            color: #000;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .balance {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #000;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+        }
+
+        .section {
+            margin: 30px 0;
+            padding: 30px;
+        }
+
+        .section h2 {
+            color: var(--accent-gold);
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 0 0 20px var(--accent-gold);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent-green), #00cc6a);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,255,136,0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,255,136,0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff4444, #cc3333);
+            color: white;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .game-card {
+            background: var(--glass);
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,255,136,0.3);
+        }
+
+        .crash-game {
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            padding: 30px;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .multiplier {
+            font-size: 4em;
+            font-weight: bold;
+            color: var(--accent-green);
+            text-shadow: 0 0 30px var(--accent-green);
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .crash-history {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .crash-point {
+            background: var(--glass);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .crash {
+            color: #ff4444;
+            background: rgba(255,68,68,0.2);
+        }
+
+        .bet-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .bet-btn {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 2px solid var(--accent-green);
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .bet-btn:hover, .bet-btn.active {
+            background: var(--accent-green);
+            color: #000;
+            transform: scale(1.05);
+        }
+
+        .cashout-btn {
+            background: linear-gradient(45deg, #ffd700, #ffaa00);
+            color: #000;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 20px 50px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255,215,0,0.4);
+            margin-top: 20px;
+        }
+
+        .cashout-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255,215,0,0.6);
+        }
+
+        .limits {
+            background: rgba(255,68,68,0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .sports-event {
+            background: var(--glass);
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid var(--accent-green);
+        }
+
+        .admin-panel {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 25px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .lang-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        select {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid var(--accent-green);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .header h1 { font-size: 2em; }
+            .game-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-selector">
+        <select id="language">
+            <option value="es">🇪🇸 Español</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="ro">🇷🇴 Română</option>
+            <option value="ht">🇭🇹 Kreyòl</option>
+        </select>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1 id="title">🎰 SIMULADOR PREMIUM CASINO & DEPORTES</h1>
+            <p id="subtitle">Plataforma educativa - Todo es simulación sin valor real</p>
+        </div>
+
+        <div class="wallet glass" id="wallet">
+            <h3 id="wallet-title">💰 Billetera Simulacro</h3>
+            <div class="balance" id="balance">3,245 pesos</div>
+            <p id="plan-status">Plan 1,000 activo - 25 días restantes</p>
+        </div>
+
+        <!-- PANTALLA PRINCIPAL -->
+        <div id="main-screen">
+            <div class="section">
+                <h2 id="sports-title">🏆 EVENTOS DESTACADOS</h2>
+                <div class="sports-event glass">
+                    <h3>⚽ Real Madrid vs Barcelona</h3>
+                    <p>Cuotas: <strong>2.10</strong> | <strong>3.40</strong> | <strong>3.20</strong></p>
+                    <input type="number" id="bet-sports" min="15" max="500" value="100" class="bet-btn">
+                    <button class="btn" onclick="placeSportsBet()">Apostar</button>
+                </div>
+                <div class="sports-event glass">
+                    <h3>⚾ Yankees vs Dodgers</h3>
+                    <p>Cuotas: <strong>1.85</strong> | <strong>1.95</strong></p>
+                    <input type="number" id="bet-sports2" min="15" max="500" value="100" class="bet-btn">
+                    <button class="btn" onclick="placeSportsBet2()">Apostar</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 id="casino-title">🎰 CASINO LIVE</h2>
+                <div class="crash-game glass">
+                    <div class="limits" id="daily-limits">
+                        <strong id="limit-used">1,200 / 2,500 pesos</strong> | 
+                        <strong id="rounds-used">12 / 25 rondas</strong>
+                    </div>
+                    
+                    <div class="crash-history" id="crash-history">
+                        <div class="crash-point">1.23x</div>
+                        <div class="crash-point crash">CRASH</div>
+                        <div class="crash-point">4.56x</div>
+                        <div class="crash-point">12.34x</div>
+                    </div>
+
+                    <div class="multiplier" id="multiplier">1.00x</div>
+                    <div id="possible-win">Ganancia posible: 0 pesos</div>
+
+                    <div class="bet-controls">
+                        <button class="bet-btn" onclick="setBet(15)">15</button>
+                        <button class="bet-btn" onclick="setBet(100)">100</button>
+                        <button class="bet-btn" onclick="setBet(250)">250</button>
+                        <button class="bet-btn" onclick="setBet(500)">500</button>
+                    </div>
+
+                    <button class="btn" id="play-btn" onclick="startCrash()" disabled>🚀 JUGAR</button>
+                    <button class="cashout-btn hidden" id="cashout-btn" onclick="cashOut()">💰 CASH OUT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL ADMIN -->
+        <div id="admin-panel" class="admin-panel glass hidden">
+            <h2>🔧 PANEL ADMINISTRADOR</h2>
+            <div>
+                <button class="btn" onclick="toggleAdmin()">Volver Usuario</button>
+                <button class="btn" onclick="addBalance()">+1000 Saldo</button>
+                <button class="btn btn-danger" onclick="resetLimits()">Reset Límites</button>
+            </div>
+            <div id="admin-stats">
+                Usuarios: 1,247 | Planes hoy: RD$45,000 | Casino: 2,345 apuestas
+            </div>
+        </div>
+
+        <!-- MODAL LOGIN -->
+        <div id="login-modal" class="glass" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:40px;width:90%;max-width:400px;z-index:1000;display:none;">
+            <h3 id="login-title">Registro / Login</h3>
+            <input type="tel" id="phone" placeholder="☎️ 809-XXX-XXXX" class="bet-btn" style="width:100%;margin:10px 0;padding:15px;">
+            <input type="password" id="password" placeholder="🔑 Contraseña" class="bet-btn" style="width:100%;margin:10px 0;padding:15px;">
+            <input type="password" id="confirm-password" placeholder="🔑 Confirmar" class="bet-btn" style="width:100%;margin:10px 0;padding:15px;">
+            <input type="text" id="ref-code" placeholder="Código referido (opcional)" class="bet-btn" style="width:100%;margin:10px 0;padding:15px;">
+            <button class="btn" style="width:100%;" onclick="registerUser()">🚀 REGISTRARME</button>
+            <button class="btn" style="width:100%;margin-top:10px;" onclick="loginUser()">🔑 ENTRAR</button>
+        </div>
+    </div>
+
+    <script>
+        // SIMULACIÓN COMPLETA - DATOS LOCALES
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let balance = parseFloat(localStorage.getItem('balance')) || 3245;
+        let dailyLimit = { used: 1200, max: 2500, rounds: 12, maxRounds: 25 };
+        let crashActive = false;
+        let currentBet = 100;
+        let currentMultiplier = 1.00;
+        let crashHistory = ['1.23x', 'CRASH', '4.56x', '12.34x', '2.01x'];
+        let gameInterval;
+        let language = 'es';
+
+        const translations = {
+            es: {
+                title: '🎰 SIMULADOR PREMIUM CASINO & DEPORTES',
+                subtitle: 'Plataforma educativa - Todo es simulación sin valor real',
+                walletTitle: '💰 Billetera Simulacro',
+                planStatus: 'Plan 1,000 activo - 25 días restantes',
+                sportsTitle: '🏆 EVENTOS DESTACADOS',
+                casinoTitle: '🎰 CASINO LIVE',
+                dailyLimits: 'Límite diario',
+                play: '🚀 JUGAR',
+                cashout: '💰 CASH OUT',
+                possibleWin: 'Ganancia posible:'
+            },
+            en: {
+                title: '🎰 PREMIUM CASINO & SPORTS SIMULATOR',
+                subtitle: 'Educational platform - All simulation no real value',
+                walletTitle: '💰 Demo Wallet',
+                planStatus: 'Plan 1,000 active - 25 days left',
+                sportsTitle: '🏆 FEATURED EVENTS',
+                casinoTitle: '🎰 LIVE CASINO',
+                dailyLimits: 'Daily limit',
+                play: '🚀 PLAY',
+                cashout: '💰 CASH OUT',
+                possibleWin: 'Possible win:'
+            }
+        };
+
+        // INICIALIZAR
+        window.onload = function() {
+            updateUI();
+            if (!currentUser) showLogin();
+            setInterval(checkDailyProfit, 86400000); // 24h ganancias automáticas
+        };
+
+        function updateUI() {
+            document.getElementById('balance').textContent = `${balance.toLocaleString()} pesos simulados`;
+            document.getElementById('daily-limits').innerHTML = `
+                <strong>${dailyLimit.used.toLocaleString()} / ${dailyLimit.max.toLocaleString()} pesos</strong> | 
+                <strong>${dailyLimit.rounds} / ${dailyLimit.maxRounds} rondas</strong>
+            `;
+            updateCrashHistory();
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const t = translations[language];
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('wallet-title').textContent = t.walletTitle;
+            document.getElementById('plan-status').textContent = t.planStatus;
+            document.getElementById('sports-title').textContent = t.sportsTitle;
+            document.getElementById('casino-title').textContent = t.casinoTitle;
+            document.getElementById('play-btn').textContent = t.play;
+            document.getElementById('cashout-btn').textContent = t.cashout;
+        }
+
+        document.getElementById('language').addEventListener('change', function(e) {
+            language = e.target.value;
+            updateLanguage();
+        });
+
+        // CASINO CRASH - 50% PROBABILIDAD GANAR
+        function startCrash() {
+            if (dailyLimit.rounds >= dailyLimit.maxRounds || dailyLimit.used + currentBet > dailyLimit.max) {
+                alert('❌ Límite diario alcanzado');
+                return;
+            }
+            if (balance < currentBet) {
+                alert('❌ Saldo insuficiente en billetera simulacro');
+                return;
+            }
+
+            crashActive = true;
+            balance -= currentBet;
+            dailyLimit.used += currentBet;
+            dailyLimit.rounds++;
+            
+            document.getElementById('play-btn').style.display = 'none';
+            document.getElementById('cashout-btn').classList.remove('hidden');
+            document.getElementById('multiplier').textContent = '1.00x';
+            currentMultiplier = 1.00;
+
+            gameInterval = setInterval(() => {
+                currentMultiplier += Math.random() * 0.15;
+                document.getElementById('multiplier').textContent = currentMultiplier.toFixed(2) + 'x';
+                document.getElementById('possible-win').textContent = 
+                    `${t('possibleWin')} ${(currentBet * currentMultiplier).toFixed(0)} pesos simulados`;
+
+                // 50% probabilidad crash cada tick
+                if (Math.random() < 0.08) {
+                    crashGame();
+                }
+            }, 100);
+        }
+
+        function cashOut() {
+            clearInterval(gameInterval);
+            const win = currentBet * currentMultiplier;
+            balance += win;
+            
+            document.getElementById('cashout-btn').classList.add('hidden');
+            document.getElementById('play-btn').style.display = 'block';
+            document.getElementById('play-btn').textContent = '🎉 NUEVA RONDA';
+            
+            crashActive = false;
+            updateCrashHistory(currentMultiplier.toFixed(2) + 'x');
+            updateUI();
+            showNotification(`✅ ¡GANASTE ${win.toFixed(0)} pesos simulados!`);
+        }
+
+        function crashGame() {
+            clearInterval(gameInterval);
+            document.getElementById('multiplier').textContent = 'CRASH';
+            document.getElementById('multiplier').style.color = '#ff4444';
+            document.getElementById('cashout-btn').classList.add('hidden');
+            document.getElementById('play-btn').style.display = 'block';
+            crashActive = false;
+            updateCrashHistory('CRASH');
+            showNotification('💥 ¡CRASH! Perdiste la apuesta');
+            updateUI();
+        }
+
+        function setBet(amount) {
+            currentBet = amount;
+            document.querySelectorAll('.bet-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function updateCrashHistory(point) {
+            crashHistory.unshift(point);
+            if (crashHistory.length > 5) crashHistory.pop();
+            
+            document.getElementById('crash-history').innerHTML = 
+                crashHistory.map(p => `<div class="crash-point ${p === 'CRASH' ? 'crash' : ''}">${p}</div>`).join('');
+        }
+
+        // APUESTAS DEPORTES
+        function placeSportsBet() {
+            const bet = parseInt(document.getElementById('bet-sports').value);
+            if (bet < 15 || bet > 500 || balance < bet) {
+                alert('Apuesta inválida (15-500 pesos simulados)');
+                return;
+            }
+            // 55% probabilidad ganar deportes
+            if (Math.random() < 0.55) {
+                balance += bet * 2.1;
+                showNotification(`✅ ¡Ganaste ${bet * 2.1.toFixed(0)} pesos simulados en fútbol!`);
+            } else {
+                showNotification('❌ Apuesta fútbol perdida');
+            }
+            updateUI();
+        }
+
+        function placeSportsBet2() {
+            const bet = parseInt(document.getElementById('bet-sports2').value);
+            if (bet < 15 || bet > 500 || balance < bet) {
+                alert('Apuesta inválida (15-500 pesos simulados)');
+                return;
+            }
+            if (Math.random() < 0.52) {
+                balance += bet * 1.85;
+                showNotification(`✅ ¡Ganaste ${bet * 1.85.toFixed(0)} pesos simulados en béisbol!`);
+            } else {
+                showNotification('❌ Apuesta béisbol perdida');
+            }
+            updateUI();
+        }
+
+        // GANANCIAS AUTOMÁTICAS 4.5% DIARIO
+        function checkDailyProfit() {
+            const dailyProfit = balance * 0.045;
+            balance += dailyProfit;
+            showNotification(`💵 Ganancia automática 4.5%: +${dailyProfit.toFixed(0)} pesos simulados`);
+            updateUI();
+        }
+
+        // REFERIDOS
+        function registerUser() {
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm-password').value;
+            
+            if (password !== confirm) {
+                alert('Contraseñas no coinciden');
+                return;
+            }
+            
+            if (users.find(u => u.phone === phone)) {
+                alert('Teléfono ya registrado');
+                return;
+            }
+
+            const user = {
+                id: Date.now(),
+                phone,
+                password, // Admin puede ver (sin hash para demo)
+                balance: 1000, // Saldo inicial simulacro
+                refCode: 'REF' + Math.random().toString(36).substr(2, 4).toUpperCase(),
+                referrals: { level1: 0, level2: 0, level3: 0 }
+            };
+            
+            users.push(user);
+            currentUser = user;
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            balance = 1000;
+            localStorage.setItem('balance', balance);
+            
+            document.getElementById('login-modal').style.display = 'none';
+            updateUI();
+            showNotification('✅ ¡Usuario registrado! Saldo inicial: 1,000 pesos simulados');
+        }
+
+        function loginUser() {
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            const user = users.find(u => u.phone === phone && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                balance = user.balance || 1000;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('balance', balance);
+                document.getElementById('login-modal').style.display = 'none';
+                updateUI();
+            } else {
+                alert('Usuario o contraseña incorrectos');
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('login-modal').style.display = 'block';
+            document.getElementById('main-screen').style.display = 'none';
+        }
+
+        // ADMIN FUNCTIONS
+        function toggleAdmin() {
+            document.getElementById('admin-panel').classList.toggle('hidden');
+            document.getElementById('main-screen').classList.toggle('hidden');
+        }
+
+        function addBalance() {
+            balance += 1000;
+            localStorage.setItem('balance', balance);
+            if (currentUser) {
+                currentUser.balance = balance;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            updateUI();
+            showNotification('💰 Admin: +1,000 pesos simulados agregados');
+        }
+
+        function resetLimits() {
+            dailyLimit = { used: 0, max: 2500, rounds: 0, maxRounds: 25 };
+            updateUI();
+            showNotification('🔄 Límites diarios reseteados');
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed; top: 100px; right: 20px; background: linear-gradient(45deg, #00ff88, #00cc6a);
+                color: #000; padding: 20px 30px; border-radius: 20px; font-weight: bold; z-index: 10000;
+                box-shadow: 0 10px 40px rgba(0,255,136,0.5); animation: slideIn 0.5s ease;
+            `;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.remove();
+            }, 5000);
+        }
+
+        // ANIMACIONES CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
